@@ -18,6 +18,27 @@ export const createTicket = (title: string, priority: Priority) =>
   });
 
 /**
+ * Update a ticket's fields (title, priority, and/or status).
+ * Returns null if the ticket does not exist.
+ */
+export const updateTicket = async (
+  id: number,
+  data: { title?: string; priority?: Priority; status?: Status },
+) => {
+  const exists = await prisma.ticket.findUnique({ where: { id } });
+  if (!exists) return null;
+
+  return prisma.ticket.update({
+    where: { id },
+    data: {
+      ...(data.title !== undefined && { title: data.title.trim() }),
+      ...(data.priority !== undefined && { priority: data.priority }),
+      ...(data.status !== undefined && { status: data.status }),
+    },
+  });
+};
+
+/**
  * Close a ticket by ID.
  * Returns null if the ticket does not exist.
  */
@@ -28,6 +49,19 @@ export const closeTicket = async (id: number) => {
   return prisma.ticket.update({
     where: { id },
     data: { status: 'Closed' },
+  });
+};
+
+/**
+ * Delete a ticket by ID.
+ * Returns null if the ticket does not exist.
+ */
+export const deleteTicket = async (id: number) => {
+  const exists = await prisma.ticket.findUnique({ where: { id } });
+  if (!exists) return null;
+
+  return prisma.ticket.delete({
+    where: { id },
   });
 };
 

@@ -5,6 +5,8 @@ import { FilterBar } from './FilterBar';
 import { Spinner } from '../ui/Spinner';
 import { EmptyState } from '../ui/EmptyState';
 import { Button } from '../ui/Button';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { EditTicketDialog } from './EditTicketDialog';
 
 interface TicketListProps {
   tickets: Ticket[];
@@ -13,6 +15,8 @@ interface TicketListProps {
   error: string | null;
   onFilterChange: (filter: FilterStatus) => void;
   onClose: (id: number) => Promise<void>;
+  onEdit: (id: number, data: { title: string; priority: Priority }) => Promise<void>;
+  onDelete: (id: number, title: string) => Promise<void>;
   onRetry: () => void;
 }
 
@@ -23,9 +27,14 @@ export const TicketList = ({
   error,
   onFilterChange,
   onClose,
+  onEdit,
+  onDelete,
   onRetry,
 }: TicketListProps) => {
   const [closingId, setClosingId] = useState<number | null>(null);
+  const [ticketPendingDelete, setTicketPendingDelete] = useState<Ticket | null>(null);
+  const [ticketToEdit, setTicketToEdit] = useState<Ticket | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleClose = async (id: number) => {
     setClosingId(id);
@@ -33,6 +42,17 @@ export const TicketList = ({
       await onClose(id);
     } finally {
       setClosingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!ticketPendingDelete) return;
+    setIsDeleting(true);
+    try {
+      await onDelete(ticketPendingDelete.id, ticketPendingDelete.title);
+      setTicketPendingDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -85,13 +105,35 @@ export const TicketList = ({
                 <TicketCard
                   ticket={ticket}
                   onClose={handleClose}
+                  onEditRequest={(t) => setTicketToEdit(t)}
+                  onDeleteRequest={(t) => setTicketPendingDelete(t)}
                   isClosing={closingId === ticket.id}
+                  isDeleting={isDeleting && ticketPendingDelete?.id === ticket.id}
                 />
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      {/* Edit Modal */}
+      <EditTicketDialog
+        isOpen={Boolean(ticketToEdit)}
+        ticket={ticketToEdit}
+        onSave={onEdit}
+        onClose={() => setTicketToEdit(null)}
+      />
+
+      {/* Confirmation Modal */}
+      <ConfirmDialog
+        isOpen={Boolean(ticketPendingDelete)}
+        title="Delete Ticket"
+        message={`Are you sure you want to delete "${ticketPendingDelete?.title}"? This action cannot be undone.`}
+        confirmLabel="Delete Ticket"
+        isConfirming={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setTicketPendingDelete(null)}
+      />
     </section>
   );
 };

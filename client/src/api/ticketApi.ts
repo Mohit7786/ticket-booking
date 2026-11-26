@@ -4,7 +4,7 @@
  * All HTTP calls live here — if we later add auth, we swap `fetch` for an
  * axios instance with request/response interceptors in this single file.
  */
-import type { CreateTicketPayload, FilterStatus, Ticket } from '../types/ticket';
+import type { CreateTicketPayload, FilterStatus, Ticket, UpdateTicketPayload } from '../types/ticket';
 
 const BASE = '/api/tickets';
 
@@ -33,6 +33,20 @@ export const ticketApi = {
   close(id: number): Promise<Ticket> {
     return fetch(`${BASE}/${id}/close`, { method: 'PATCH' }).then((r) =>
       handleResponse<Ticket>(r),
+    );
+  },
+
+  update(id: number, payload: UpdateTicketPayload): Promise<Ticket> {
+    return fetch(`${BASE}/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then((r) => handleResponse<Ticket>(r));
+  },
+
+  delete(id: number): Promise<{ message: string; id: number }> {
+    return fetch(`${BASE}/${id}`, { method: 'DELETE' }).then((r) =>
+      handleResponse<{ message: string; id: number }>(r),
     );
   },
 };

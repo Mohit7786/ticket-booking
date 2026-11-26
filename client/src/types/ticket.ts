@@ -14,3 +14,9 @@ export interface CreateTicketPayload {
   title: string;
   priority: Priority;
 }
+
+export interface UpdateTicketPayload {
+  title?: string;
+  priority?: Priority;
+  status?: Status;
+}

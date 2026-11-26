@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ticketApi } from '../api/ticketApi';
-import type { CreateTicketPayload, FilterStatus, Ticket } from '../types/ticket';
+import type { CreateTicketPayload, FilterStatus, Ticket, UpdateTicketPayload } from '../types/ticket';
 
 /**
  * useTickets — single source of truth for all ticket state.
@@ -36,8 +36,18 @@ export const useTickets = () => {
     await fetchTickets();
   };
 
+  const updateTicket = async (id: number, payload: UpdateTicketPayload): Promise<void> => {
+    await ticketApi.update(id, payload);
+    await fetchTickets();
+  };
+
   const closeTicket = async (id: number): Promise<void> => {
     await ticketApi.close(id);
+    await fetchTickets();
+  };
+
+  const deleteTicket = async (id: number): Promise<void> => {
+    await ticketApi.delete(id);
     await fetchTickets();
   };
 
@@ -49,7 +59,9 @@ export const useTickets = () => {
     loading,
     error,
     addTicket,
+    updateTicket,
     closeTicket,
+    deleteTicket,
     changeFilter,
     retry: fetchTickets,
   };

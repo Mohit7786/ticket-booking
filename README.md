@@ -146,6 +146,7 @@ Prisma enforces enum values at the ORM layer; PostgreSQL enforces them at the DB
 | `GET` | `/api/tickets` | List tickets (optional `?status=Open\|Closed`) |
 | `POST` | `/api/tickets` | Create ticket `{ title, priority }` |
 | `PATCH` | `/api/tickets/:id/close` | Mark a ticket as Closed |
+| `DELETE` | `/api/tickets/:id` | Delete a ticket |
 | `GET` | `/api/tickets/stats` | Open ticket count per priority |
 
 ### SQL: open tickets per priority (Requirement 6)

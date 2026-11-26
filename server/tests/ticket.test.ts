@@ -140,3 +140,53 @@ describe('PATCH /api/tickets/:id/close — status update', () => {
     expect(res.status).toBe(400);
   });
 });
+
+// ── General update (title & priority) ─────────────────────────────────────────
+describe('PATCH /api/tickets/:id — update', () => {
+  it('updates title and priority successfully', async () => {
+    const ticket = await prisma.ticket.create({
+      data: { title: 'Old Title', priority: 'Low', status: 'Open' },
+    });
+
+    const res = await request(app)
+      .patch(`/api/tickets/${ticket.id}`)
+      .send({ title: 'New Updated Title', priority: 'High' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe('New Updated Title');
+    expect(res.body.priority).toBe('High');
+  });
+
+  it('rejects empty title update with 400', async () => {
+    const ticket = await prisma.ticket.create({
+      data: { title: 'Title', priority: 'Low', status: 'Open' },
+    });
+
+    const res = await request(app)
+      .patch(`/api/tickets/${ticket.id}`)
+      .send({ title: '   ' });
+
+    expect(res.status).toBe(400);
+  });
+});
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+describe('DELETE /api/tickets/:id — delete', () => {
+  it('deletes a ticket and returns 200', async () => {
+    const ticket = await prisma.ticket.create({
+      data: { title: 'To be deleted', priority: 'Low', status: 'Open' },
+    });
+
+    const res = await request(app).delete(`/api/tickets/${ticket.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('message');
+
+    const check = await prisma.ticket.findUnique({ where: { id: ticket.id } });
+    expect(check).toBeNull();
+  });
+
+  it('returns 404 when deleting non-existent ticket', async () => {
+    const res = await request(app).delete('/api/tickets/999999');
+    expect(res.status).toBe(404);
+  });
+});

@@ -31,6 +31,32 @@ export const createTicket = async (
   }
 };
 
+/** PATCH /api/tickets/:id — update title, priority, or status */
+export const updateTicket = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: 'Ticket ID must be a valid integer.' });
+      return;
+    }
+
+    const { title, priority, status } = req.body;
+    const ticket = await ticketService.updateTicket(id, { title, priority, status });
+    if (!ticket) {
+      res.status(404).json({ error: `Ticket with id ${id} not found.` });
+      return;
+    }
+
+    res.json(ticket);
+  } catch (err) {
+    next(err);
+  }
+};
+
 /** PATCH /api/tickets/:id/close */
 export const closeTicket = async (
   req: Request,
@@ -51,6 +77,31 @@ export const closeTicket = async (
     }
 
     res.json(ticket);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** DELETE /api/tickets/:id */
+export const deleteTicket = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: 'Ticket ID must be a valid integer.' });
+      return;
+    }
+
+    const ticket = await ticketService.deleteTicket(id);
+    if (!ticket) {
+      res.status(404).json({ error: `Ticket with id ${id} not found.` });
+      return;
+    }
+
+    res.json({ message: 'Ticket deleted successfully', id });
   } catch (err) {
     next(err);
   }
