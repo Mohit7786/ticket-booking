@@ -14,7 +14,7 @@ interface TicketListProps {
   loading: boolean;
   error: string | null;
   onFilterChange: (filter: FilterStatus) => void;
-  onClose: (id: number) => Promise<void>;
+  onClose: (id: number, title: string) => Promise<void>;
   onEdit: (id: number, data: { title: string; priority: Priority }) => Promise<void>;
   onDelete: (id: number, title: string) => Promise<void>;
   onRetry: () => void;
@@ -36,10 +36,10 @@ export const TicketList = ({
   const [ticketToEdit, setTicketToEdit] = useState<Ticket | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleClose = async (id: number) => {
+  const handleClose = async (id: number, title: string) => {
     setClosingId(id);
     try {
-      await onClose(id);
+      await onClose(id, title);
     } finally {
       setClosingId(null);
     }
@@ -128,7 +128,7 @@ export const TicketList = ({
       <ConfirmDialog
         isOpen={Boolean(ticketPendingDelete)}
         title="Delete Ticket"
-        message={`Are you sure you want to delete "${ticketPendingDelete?.title}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete ${ticketPendingDelete?.title}? This action cannot be undone.`}
         confirmLabel="Delete Ticket"
         isConfirming={isDeleting}
         onConfirm={handleConfirmDelete}

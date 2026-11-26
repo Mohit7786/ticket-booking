@@ -56,8 +56,8 @@ export const EditTicketDialog = ({
       aria-modal="true"
     >
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-gray-100">
-        <h3 className="text-base font-semibold text-gray-900">
-          Edit Ticket #{ticket.id}
+        <h3 className="text-base font-semibold text-gray-900 truncate">
+          Edit: {ticket.title}
         </h3>
 
         <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
