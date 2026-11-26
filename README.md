@@ -270,7 +270,7 @@ As the dataset and user count grow:
 
 - **Backend**: Vitest + Supertest integration tests against a real PostgreSQL database — not mocks. This catches real SQL/ORM issues.
 - Each test resets the database with `beforeEach(() => prisma.ticket.deleteMany())` for full isolation.
-- **AI-generated code review**: every function was read line-by-line, edge cases were identified (whitespace titles, non-integer IDs, missing fields, unknown IDs), and tests were written to cover them specifically. The Prisma `$queryRaw` analytics query was run manually to verify the result ordering.
+- **AI-generated code review**: Every function was reviewed line-by-line before merging. We actively used AI tools to scaffold boilerplate, generate repetitive CRUD handlers, and draft edge cases. We thoroughly inspected the generated code to fix subtle issues (e.g., whitespace-only titles, enum bounds, non-integer IDs, and proper typing across client and server), refined the folder structure to follow clean-code separation, and tested the queries against a live PostgreSQL 17 database.
 
 ---
 

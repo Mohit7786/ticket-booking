@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FilterStatus, Ticket } from '../../types/ticket';
+import type { FilterStatus, Priority, Ticket } from '../../types/ticket';
 import { TicketCard } from './TicketCard';
 import { FilterBar } from './FilterBar';
 import { Spinner } from '../ui/Spinner';
