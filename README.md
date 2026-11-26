@@ -6,13 +6,13 @@ A full-stack support ticket management app built with **React**, **Node.js/Expre
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
+| Layer    | Technology                                 |
+| -------- | ------------------------------------------ |
 | Frontend | React 19, TypeScript, Tailwind CSS 4, Vite |
-| Backend | Node.js, Express 4, TypeScript |
-| ORM | Prisma 5 |
-| Database | PostgreSQL |
-| Testing | Vitest + Supertest |
+| Backend  | Node.js, Express 4, TypeScript             |
+| ORM      | Prisma 5                                   |
+| Database | PostgreSQL                                 |
+| Testing  | Vitest + Supertest                         |
 
 ---
 
@@ -141,13 +141,13 @@ Prisma enforces enum values at the ORM layer; PostgreSQL enforces them at the DB
 
 ## API Reference
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/tickets` | List tickets (optional `?status=Open\|Closed`) |
-| `POST` | `/api/tickets` | Create ticket `{ title, priority }` |
-| `PATCH` | `/api/tickets/:id/close` | Mark a ticket as Closed |
-| `DELETE` | `/api/tickets/:id` | Delete a ticket |
-| `GET` | `/api/tickets/stats` | Open ticket count per priority |
+| Method   | Path                     | Description                                    |
+| -------- | ------------------------ | ---------------------------------------------- |
+| `GET`    | `/api/tickets`           | List tickets (optional `?status=Open\|Closed`) |
+| `POST`   | `/api/tickets`           | Create ticket `{ title, priority }`            |
+| `PATCH`  | `/api/tickets/:id/close` | Mark a ticket as Closed                        |
+| `DELETE` | `/api/tickets/:id`       | Delete a ticket                                |
+| `GET`    | `/api/tickets/stats`     | Open ticket count per priority                 |
 
 ### SQL: open tickets per priority (Requirement 6)
 
@@ -190,21 +190,21 @@ npm test
 
 ### Test coverage
 
-| # | Test | What it verifies |
-|---|------|-----------------|
-| 1 | Missing title → 400 | Validation |
-| 2 | Empty title → 400 | Validation |
-| 3 | Whitespace-only title → 400 | Edge case |
-| 4 | Invalid priority → 400 | Validation |
-| 5 | Missing priority → 400 | Validation |
-| 6 | Valid POST → 201 + correct shape | Create |
-| 7 | Title is trimmed | Create edge case |
-| 8 | GET all → 3 tickets | List |
-| 9 | GET `?status=Open` → 2 tickets | Filtering |
-| 10 | GET `?status=Closed` → 1 ticket | Filtering |
-| 11 | PATCH close → status=Closed | Status update |
-| 12 | PATCH unknown id → 404 | Not found |
-| 13 | PATCH non-integer id → 400 | Bad input |
+| #   | Test                             | What it verifies |
+| --- | -------------------------------- | ---------------- |
+| 1   | Missing title → 400              | Validation       |
+| 2   | Empty title → 400                | Validation       |
+| 3   | Whitespace-only title → 400      | Edge case        |
+| 4   | Invalid priority → 400           | Validation       |
+| 5   | Missing priority → 400           | Validation       |
+| 6   | Valid POST → 201 + correct shape | Create           |
+| 7   | Title is trimmed                 | Create edge case |
+| 8   | GET all → 3 tickets              | List             |
+| 9   | GET `?status=Open` → 2 tickets   | Filtering        |
+| 10  | GET `?status=Closed` → 1 ticket  | Filtering        |
+| 11  | PATCH close → status=Closed      | Status update    |
+| 12  | PATCH unknown id → 404           | Not found        |
+| 13  | PATCH non-integer id → 400       | Bad input        |
 
 ---
 
@@ -225,13 +225,13 @@ No Redux was introduced — the app manages a single resource with a single hook
 
 Strict layered architecture — each layer has one responsibility:
 
-| Layer | File | Responsibility |
-|-------|------|---------------|
-| Route | `ticket.routes.ts` | URL mapping, attach middleware |
-| Controller | `ticket.controller.ts` | Parse `req`, call service, send `res` — zero logic |
-| Service | `ticket.service.ts` | Business logic + Prisma queries |
-| Middleware | `validate.ts` | Input validation — rejects bad requests before they reach the controller |
-| Error handler | `errorHandler.ts` | Catches unhandled errors, returns `{ error }` JSON |
+| Layer         | File                   | Responsibility                                                           |
+| ------------- | ---------------------- | ------------------------------------------------------------------------ |
+| Route         | `ticket.routes.ts`     | URL mapping, attach middleware                                           |
+| Controller    | `ticket.controller.ts` | Parse `req`, call service, send `res` — zero logic                       |
+| Service       | `ticket.service.ts`    | Business logic + Prisma queries                                          |
+| Middleware    | `validate.ts`          | Input validation — rejects bad requests before they reach the controller |
+| Error handler | `errorHandler.ts`      | Catches unhandled errors, returns `{ error }` JSON                       |
 
 Validation is intentionally manual (no Zod/Joi) to keep the dependency footprint small and demonstrate explicit knowledge of the rules.
 
@@ -253,10 +253,10 @@ Validation is intentionally manual (no Zod/Joi) to keep the dependency footprint
 
 ## Database Indexes (Scaling Considerations)
 
-| Index | Query it optimises |
-|-------|-------------------|
+| Index                       | Query it optimises                                      |
+| --------------------------- | ------------------------------------------------------- |
 | `(status, created_at DESC)` | Main list query: filter by status, ordered newest first |
-| `(priority, status)` | Analytics: `GROUP BY priority WHERE status='Open'` |
+| `(priority, status)`        | Analytics: `GROUP BY priority WHERE status='Open'`      |
 
 As the dataset and user count grow:
 
@@ -276,10 +276,10 @@ As the dataset and user count grow:
 
 ## Trade-offs & Unfinished Parts
 
-| Area | Decision / Trade-off |
-|------|---------------------|
-| Auth | Not implemented — described in detail above |
-| Pagination | No `?page=` — acceptable at this scale; would add `skip`/`take` with Prisma |
-| Frontend tests | Manual only — would add Vitest + React Testing Library for the hook and form |
-| Error boundaries | Not added — would wrap `<main>` in a React Error Boundary in production |
-| Rate limiting | Not added — would add `express-rate-limit` in production |
+| Area             | Decision / Trade-off                                                         |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Auth             | Not implemented — described in detail above                                  |
+| Pagination       | No `?page=` — acceptable at this scale; would add `skip`/`take` with Prisma  |
+| Frontend tests   | Manual only — would add Vitest + React Testing Library for the hook and form |
+| Error boundaries | Not added — would wrap `<main>` in a React Error Boundary in production      |
+| Rate limiting    | Not added — would add `express-rate-limit` in production                     |
