@@ -6,13 +6,13 @@ A full-stack support ticket management app built with **React**, **Node.js/Expre
 
 ## Tech Stack
 
-| Layer    | Technology                                 |
-| -------- | ------------------------------------------ |
-| Frontend | React 19, TypeScript, Tailwind CSS 4, Vite |
-| Backend  | Node.js, Express 4, TypeScript             |
-| ORM      | Prisma 5                                   |
-| Database | PostgreSQL                                 |
-| Testing  | Vitest + Supertest                         |
+| Layer    | Technology                                        |
+| -------- | ------------------------------------------------- |
+| Frontend | React 19, TypeScript, Tailwind CSS 4, Axios, Vite |
+| Backend  | Node.js, Express 4, TypeScript                    |
+| ORM      | Prisma 5                                          |
+| Database | PostgreSQL                                        |
+| Testing  | Vitest + Supertest                                |
 
 ---
 
@@ -22,7 +22,7 @@ A full-stack support ticket management app built with **React**, **Node.js/Expre
 ticket-application/
 ├── client/                          # React + Vite frontend
 │   └── src/
-│       ├── api/ticketApi.ts         # Typed fetch wrappers (all HTTP calls centralised here)
+│       ├── api/ticketApi.ts         # Axios client with interceptors (all HTTP calls centralised here)
 │       ├── components/
 │       │   ├── ui/                  # Dumb, reusable: Badge, Button, Spinner, EmptyState
 │       │   ├── tickets/             # Feature components: Form, List, Card, FilterBar

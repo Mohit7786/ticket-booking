@@ -1,52 +1,59 @@
+import axios from 'axios';
+import type {
+  CreateTicketPayload,
+  FilterStatus,
+  Ticket,
+  UpdateTicketPayload,
+} from '../types/ticket';
+
 /**
- * Centralised API layer.
- *
- * All HTTP calls live here — if we later add auth, we swap `fetch` for an
- * axios instance with request/response interceptors in this single file.
+ * Pre-configured Axios instance.
+ * Sets baseURL, default headers, and centralized response error extraction.
  */
-import type { CreateTicketPayload, FilterStatus, Ticket, UpdateTicketPayload } from '../types/ticket';
+export const apiClient = axios.create({
+  baseURL: '/api/tickets',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 10000,
+});
 
-const BASE = '/api/tickets';
-
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
-  }
-  return res.json() as Promise<T>;
-}
+// Centralized response interceptor: extracts backend error messages seamlessly
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const message =
+      error.response?.data?.error ||
+      error.message ||
+      'An unexpected network error occurred.';
+    return Promise.reject(new Error(message));
+  },
+);
 
 export const ticketApi = {
-  getAll(filter: FilterStatus): Promise<Ticket[]> {
-    const url = filter === 'All' ? BASE : `${BASE}?status=${filter}`;
-    return fetch(url).then((r) => handleResponse<Ticket[]>(r));
+  async getAll(filter: FilterStatus): Promise<Ticket[]> {
+    const params = filter === 'All' ? {} : { status: filter };
+    const { data } = await apiClient.get<Ticket[]>('', { params });
+    return data;
   },
 
-  create(payload: CreateTicketPayload): Promise<Ticket> {
-    return fetch(BASE, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }).then((r) => handleResponse<Ticket>(r));
+  async create(payload: CreateTicketPayload): Promise<Ticket> {
+    const { data } = await apiClient.post<Ticket>('', payload);
+    return data;
   },
 
-  close(id: number): Promise<Ticket> {
-    return fetch(`${BASE}/${id}/close`, { method: 'PATCH' }).then((r) =>
-      handleResponse<Ticket>(r),
-    );
+  async update(id: number, payload: UpdateTicketPayload): Promise<Ticket> {
+    const { data } = await apiClient.patch<Ticket>(`/${id}`, payload);
+    return data;
   },
 
-  update(id: number, payload: UpdateTicketPayload): Promise<Ticket> {
-    return fetch(`${BASE}/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }).then((r) => handleResponse<Ticket>(r));
+  async close(id: number): Promise<Ticket> {
+    const { data } = await apiClient.patch<Ticket>(`/${id}/close`);
+    return data;
   },
 
-  delete(id: number): Promise<{ message: string; id: number }> {
-    return fetch(`${BASE}/${id}`, { method: 'DELETE' }).then((r) =>
-      handleResponse<{ message: string; id: number }>(r),
-    );
+  async delete(id: number): Promise<{ message: string; id: number }> {
+    const { data } = await apiClient.delete<{ message: string; id: number }>(`/${id}`);
+    return data;
   },
 };
